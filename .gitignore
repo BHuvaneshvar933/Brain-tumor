@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Large artifacts (keep out of git; use Git LFS or releases if needed)
+best_model.keras
+
+# Accidental Windows file
+nul
