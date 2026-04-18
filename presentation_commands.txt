@@ -1,0 +1,13 @@
+# BRAIN TUMOR ANALYSIS SYSTEM - PRESENTATION COMMANDS
+
+
+# COMMAND 1: THE FULL RADIOLOGICAL PIPELINE
+.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-glTr_0000.jpg" --model "best_model.keras" --output-dir "presentation_results"
+# COMMAND 2: MASS EFFECT & MIDLINE SHIFT ANALYSIS
+.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-gl_0023.jpg" --model "best_model.keras" --output-dir "presentation_results"
+
+# COMMAND 3: MODEL COMPARISON (CNN vs. RESNET-50)
+.\.venv\Scripts\python.exe compare_models.py --image "Training_BM\malignant\Tr-gl_0033.jpg" --cnn-model "best_model.keras" --resnet-model "resnet_tumor_model.keras"
+
+# COMMAND 4: RUNNING SPECIFICALLY WITH RESNET-50
+.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-gl_0033.jpg" --model "resnet_tumor_model.keras" --output-dir "resnet_presentation"
