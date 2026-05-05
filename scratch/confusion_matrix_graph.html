@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confusion Matrix Heatmap</title>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f8f9fa; }
+    .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
+    h2 { margin-top: 0; color: #333; }
+    .heatmap { display: grid; grid-template-columns: 100px 80px 80px 80px 80px; grid-gap: 4px; margin-top: 20px; }
+    .cell { display: flex; justify-content: center; align-items: center; height: 80px; font-weight: bold; border-radius: 4px; }
+    .header { font-weight: bold; color: #555; background: none !important; font-size: 14px; }
+    .y-label { justify-content: flex-end; padding-right: 15px; font-size: 14px; font-weight: bold; color: #555; }
+    
+    /* Heatmap colors based on values */
+    .val-298 { background-color: #08306b; color: white; }
+    .val-295 { background-color: #08306b; color: white; }
+    .val-290 { background-color: #08519c; color: white; }
+    .val-262 { background-color: #2171b5; color: white; }
+    
+    .val-11 { background-color: #c6dbef; color: #333; }
+    .val-8 { background-color: #deebf7; color: #333; }
+    .val-5 { background-color: #eff3ff; color: #333; }
+    .val-4 { background-color: #eff3ff; color: #333; }
+    .val-3 { background-color: #eff3ff; color: #333; }
+    .val-2 { background-color: #f7fbff; color: #333; }
+    .val-1 { background-color: #f7fbff; color: #333; }
+    .val-0 { background-color: #f7fbff; color: #aaa; }
+    
+    .x-axis-title { grid-column: 2 / 6; text-align: center; margin-top: 15px; font-weight: bold; color: #333; }
+    .y-axis-container { display: flex; align-items: center; }
+    .y-axis-title { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: bold; color: #333; margin-right: 15px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Confusion Matrix — CNN (4-Class)</h2>
+    
+    <div style="display: flex;">
+        <div class="y-axis-container">
+            <div class="y-axis-title">True Label</div>
+        </div>
+        
+        <div>
+            <div class="heatmap">
+                <!-- Header Row -->
+                <div class="cell header"></div>
+                <div class="cell header">Glioma</div>
+                <div class="cell header">Meningioma</div>
+                <div class="cell header">No Tumor</div>
+                <div class="cell header">Pituitary</div>
+                
+                <!-- Row 1: Glioma -->
+                <div class="cell y-label">Glioma</div>
+                <div class="cell val-295">295</div>
+                <div class="cell val-8">8</div>
+                <div class="cell val-2">2</div>
+                <div class="cell val-1">1</div>
+                
+                <!-- Row 2: Meningioma -->
+                <div class="cell y-label">Meningioma</div>
+                <div class="cell val-11">11</div>
+                <div class="cell val-262">262</div>
+                <div class="cell val-5">5</div>
+                <div class="cell val-3">3</div>
+                
+                <!-- Row 3: No Tumor -->
+                <div class="cell y-label">No Tumor</div>
+                <div class="cell val-1">1</div>
+                <div class="cell val-3">3</div>
+                <div class="cell val-298">298</div>
+                <div class="cell val-0">0</div>
+                
+                <!-- Row 4: Pituitary -->
+                <div class="cell y-label">Pituitary</div>
+                <div class="cell val-2">2</div>
+                <div class="cell val-4">4</div>
+                <div class="cell val-0">0</div>
+                <div class="cell val-290">290</div>
+            </div>
+            
+            <div class="x-axis-title">Predicted Label</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+    "Project_Title": "AI-Assisted Clinical Triage and MRI Analysis System",
+    "Triage_Analysis": {
+        "risk_level": "HIGH",
+        "score": "CRITICAL TRIGGER",
+        "findings": [
+            "New-onset seizure in adult",
+            "One-sided weakness or numbness (Focal Deficit)",
+            "Sudden/progressive vision loss or speech difficulty",
+            "Rapid neurological decline over days/weeks",
+            "Headaches getting progressively worse",
+            "Headaches worse in the morning",
+            "Headaches associated with nausea or vomiting",
+            "Noticeable memory or personality changes",
+            "Patient over 50 years of age",
+            "History of cancer or immunocompromised state"
+        ],
+        "recommendation": "URGENT medical evaluation and neuroimaging indicated (High Priority)."
+    },
+    "Imaging_Analysis": {
+        "Prediction": "Malignant (99.57%)",
+        "Metrics": {
+            "Location": "Left Hemisphere",
+            "Size": "2782 pixels",
+            "Edema_Area": "338 pixels",
+            "Shape": "Irregular",
+            "Midline_Shift": "-2.3%",
+            "Mean_Intensity": 166.62
+        },
+        "Clinical_Risk_Profile": "HIGH RISK"
+    },
+    "Explanation": [
+        "Model classified tumor as malignant.",
+        "Model confidence is high.",
+        "Tumor area is large.",
+        "Tumor shape is irregular."
+    ],
+    "Recommendation": [
+        "Suggest immediate clinical evaluation."
+    ]
+}

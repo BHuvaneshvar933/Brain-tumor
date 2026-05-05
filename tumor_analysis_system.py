@@ -7,6 +7,7 @@ import numpy as np
 import tensorflow as tf
 from pathlib import Path
 from PIL import Image
+import clinical_triage as triage
 
 def crop_brain(image):
     """
@@ -260,26 +261,30 @@ def compute_risk(prediction, confidence, features):
 
 
 
-def generate_report(prediction, confidence, features, risk, out_dir, img_name):
+def generate_report(prediction, confidence, features, risk, out_dir, img_name, triage_results=None):
     """
     Creates structured JSON output and formats clinical report string.
     """
     report_dict = {
-        "Prediction": f"{prediction.capitalize()} ({round(confidence*100, 2)}%)",
-        "Tumor_Analysis": {
-            "Location": features['location'],
-            "Size": f"{features['size_pixels']} pixels",
-            "Edema_Area": f"{features['edema_pixels']} pixels",
-            "Shape": features['shape_regularity'],
-            "Midline_Shift": f"{features['midline_shift_percent']}%",
-            "Mean_Intensity": features['mean_intensity']
+        "Project_Title": "AI-Assisted Clinical Triage and MRI Analysis System",
+        "Triage_Analysis": triage_results if triage_results else "N/A",
+        "Imaging_Analysis": {
+            "Prediction": f"{prediction.capitalize()} ({round(confidence*100, 2)}%)",
+            "Metrics": {
+                "Location": features['location'],
+                "Size": f"{features['size_pixels']} pixels",
+                "Edema_Area": f"{features['edema_pixels']} pixels",
+                "Shape": features['shape_regularity'],
+                "Midline_Shift": f"{features['midline_shift_percent']}%",
+                "Mean_Intensity": features['mean_intensity']
+            },
+            "Clinical_Risk_Profile": risk
         },
-        "Clinical_Risk": risk,
         "Explanation": [],
         "Recommendation": []
     }
     
-    # Build explanation
+    # Build imaging explanation
     if prediction == "malignant":
         report_dict["Explanation"].append("Model classified tumor as malignant.")
         if confidence > 0.8:
@@ -293,39 +298,48 @@ def generate_report(prediction, confidence, features, risk, out_dir, img_name):
         report_dict["Explanation"].append("Tumor area is large.")
     if features["shape_regularity"] == "Irregular":
         report_dict["Explanation"].append("Tumor shape is irregular.")
-        
-    if not report_dict["Recommendation"]:
-        report_dict["Recommendation"].append("Further diagnostic imaging is recommended.")
-        
+    
     # Write JSON
     json_path = out_dir / f"{img_name}_report.json"
     with open(json_path, 'w') as f:
         json.dump(report_dict, f, indent=4)
         
-    # Text Report
-    text_report = (
-        f"Prediction: {report_dict['Prediction']}\n\n"
-        f"Tumor Analysis:\n"
-        f"- Location: {report_dict['Tumor_Analysis']['Location']}\n"
-        f"- Size (Core): {report_dict['Tumor_Analysis']['Size']}\n"
-        f"- Edema Area: {report_dict['Tumor_Analysis']['Edema_Area']}\n"
-        f"- Shape: {report_dict['Tumor_Analysis']['Shape']}\n"
-        f"- Mass Effect (Midline Shift): {report_dict['Tumor_Analysis']['Midline_Shift']}\n"
-        f"- Mean Intensity: {report_dict['Tumor_Analysis']['Mean_Intensity']}\n\n"
-        f"Clinical Risk: {report_dict['Clinical_Risk']}\n\n"
-        f"Explanation:\n" + "\n".join([f"- {e}" for e in report_dict["Explanation"]]) + "\n\n"
-        f"- Significant midline shift detected.\n" if abs(features['midline_shift_percent']) > 4.0 else ""
-        f"Recommendation:\n" + "\n".join([f"- {r}" for r in report_dict["Recommendation"]])
-    )
+    # Build Text Report
+    text_report = f"=======================================================\n"
+    text_report += f" AI-ASSISTED CLINICAL TRIAGE & MRI ANALYSIS SYSTEM\n"
+    text_report += f"=======================================================\n\n"
+    
+    if triage_results:
+        text_report += "--- PART 1: CLINICAL TRIAGE REPORT ---\n"
+        text_report += f"Risk Level: {triage_results['risk_level']}\n"
+        text_report += f"Triage Score: {triage_results['score']}\n"
+        text_report += "Key Findings:\n" + "\n".join([f" - {f}" for f in triage_results['findings']]) + "\n"
+        text_report += f"Triage Recommendation: {triage_results['recommendation']}\n\n"
+        
+    text_report += "--- PART 2: AI MRI ANALYSIS ---\n"
+    text_report += f"Prediction: {report_dict['Imaging_Analysis']['Prediction']}\n"
+    text_report += f"Location: {report_dict['Imaging_Analysis']['Metrics']['Location']}\n"
+    text_report += f"Size (Core): {report_dict['Imaging_Analysis']['Metrics']['Size']}\n"
+    text_report += f"Edema Area: {report_dict['Imaging_Analysis']['Metrics']['Edema_Area']}\n"
+    text_report += f"Shape: {report_dict['Imaging_Analysis']['Metrics']['Shape']}\n"
+    text_report += f"Mass Effect (Midline Shift): {report_dict['Imaging_Analysis']['Metrics']['Midline_Shift']}\n\n"
+    
+    text_report += f"IMAGE RISK PROFILE: {report_dict['Imaging_Analysis']['Clinical_Risk_Profile']}\n\n"
+    text_report += "Explanation:\n" + "\n".join([f"- {e}" for e in report_dict["Explanation"]]) + "\n"
+    if abs(features['midline_shift_percent']) > 4.0:
+        text_report += "- Significant midline shift (Mass Effect) detected.\n"
+        
+    text_report += "\nRecommendation:\n" + "\n".join([f"- {r}" for r in report_dict["Recommendation"]])
     
     return text_report, report_dict
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Brain Tumor Analysis Pipeline")
+    parser = argparse.ArgumentParser(description="AI-Assisted Clinical Triage and MRI Analysis System")
     parser.add_argument("--image", required=True, help="Path to MRI image")
     parser.add_argument("--model", default="best_model.keras", help="Path to Keras classification model")
     parser.add_argument("--output-dir", default="output", help="Directory to save results")
     parser.add_argument("--skip-model", action="store_true", help="Skip CNN loading (useful if system runs out of RAM).")
+    parser.add_argument("--triage", action="store_true", help="Enable Layer 1: Clinical Symptom Triage")
     args = parser.parse_args()
     
     img_path = Path(args.image)
@@ -333,12 +347,29 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     img_name = img_path.stem
     
+    # === LAYER 1: CLINICAL TRIAGE ===
+    triage_results = None
+    if args.triage:
+        triage_results = triage.run_triage()
+        print(f"\n--- Triage Result: {triage_results['risk_level']} RISK ---")
+        print(f"Recommendation: {triage_results['recommendation']}")
+        
+        if triage_results['risk_level'] == "LOW":
+            cont = input("\nRisk is LOW. Proceed to neuroimaging analysis anyway? (y/n): ").lower()
+            if cont != 'y':
+                print("Exiting. Triage report saved.")
+                # Save just a triage report if user exits
+                generate_report("N/A", 0, {"size_pixels":0, "edema_pixels":0, "location":"N/A", "shape_regularity":"N/A", "mean_intensity":0, "midline_shift_percent":0}, "N/A", out_dir, img_name, triage_results)
+                return
+
+    # === LAYER 2: MRI ANALYSIS ===
     prediction = "malignant"
     confidence = 1.0
     model = None
     target_size = (150, 150) # Default
     
     if not args.skip_model:
+        print(f"\n--- Starting Layer 2: AI MRI Neuroimaging Analysis ---")
         print(f"--- Loading Classification Model: {args.model} ---")
         try:
             model = tf.keras.models.load_model(args.model, compile=False)
@@ -388,12 +419,12 @@ def main():
     
         
     # 6. Report Generation
-    print("-> Creating Report...")
-    text_report, _ = generate_report(prediction, confidence, features, risk, out_dir, img_name)
+    print("-> Creating Combined Report...")
+    text_report, _ = generate_report(prediction, confidence, features, risk, out_dir, img_name, triage_results)
     
-    print("\n================ FINAL CLINICAL REPORT ================\n")
+    print("\n================ FINAL COMBINED CLINICAL REPORT ================\n")
     print(text_report)
-    print("\n=======================================================\n")
+    print("\n================================================================\n")
     print(f"Outputs saved to: {out_dir.absolute()}")
 
 if __name__ == "__main__":

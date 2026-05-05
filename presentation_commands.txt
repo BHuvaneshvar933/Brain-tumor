@@ -11,3 +11,8 @@
 
 # COMMAND 4: RUNNING SPECIFICALLY WITH RESNET-50
 .\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-gl_0033.jpg" --model "resnet_tumor_model.keras" --output-dir "resnet_presentation"
+
+
+
+.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-gl_0023.jpg" --model "best_model.keras" --output-dir "presentation_results" --triage
+

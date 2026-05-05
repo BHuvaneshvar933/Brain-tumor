@@ -1,14 +1,18 @@
 {
-    "Prediction": "Malignant (96.73%)",
-    "Tumor_Analysis": {
-        "Location": "Left Hemisphere",
-        "Size": "793 pixels",
-        "Edema_Area": "351 pixels",
-        "Shape": "Irregular",
-        "Midline_Shift": "4.56%",
-        "Mean_Intensity": 128.22
+    "Project_Title": "AI-Assisted Clinical Triage and MRI Analysis System",
+    "Triage_Analysis": "N/A",
+    "Imaging_Analysis": {
+        "Prediction": "Malignant (96.73%)",
+        "Metrics": {
+            "Location": "Left Hemisphere",
+            "Size": "793 pixels",
+            "Edema_Area": "351 pixels",
+            "Shape": "Irregular",
+            "Midline_Shift": "4.56%",
+            "Mean_Intensity": 128.22
+        },
+        "Clinical_Risk_Profile": "HIGH RISK"
     },
-    "Clinical_Risk": "HIGH RISK",
     "Explanation": [
         "Model classified tumor as malignant.",
         "Model confidence is high.",
