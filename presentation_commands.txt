@@ -14,5 +14,5 @@
 
 
 
-.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-gl_0023.jpg" --model "best_model.keras" --output-dir "presentation_results" --triage
+.\.venv\Scripts\python.exe tumor_analysis_system.py --image "Training_BM\malignant\Tr-glTr_0001.jpg" --model "best_model.keras" --output-dir "presentation_results" --triage
 

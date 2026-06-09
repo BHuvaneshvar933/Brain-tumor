@@ -19,3 +19,36 @@ This dataset is a combination of the following three datasets : [figshare](https
   - Pituitary: Tumors affecting the pituitary gland can be cancerous or non-cancerous.
 - The model performs well with an overall Accuracy of 96%
 
+## Setup Instructions
+
+### Prerequisites
+Make sure you have Python installed on your system.
+
+### Installation
+1. Clone the repository (if not already done) and navigate to the directory:
+   ```bash
+   git clone <repository-url>
+   cd Brain-Tumours-Classification-CNN-master
+   ```
+2. Install the required modules:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+### Usage
+To run the AI-Assisted Clinical Triage and MRI Analysis System, use the following command:
+
+```bash
+python tumor_analysis_system.py --image <path_to_mri_image>
+```
+
+**Additional Options:**
+- `--model`: Path to Keras classification model (default: `best_model.keras`).
+- `--output-dir`: Directory to save results (default: `output`).
+- `--triage`: Enable Layer 1 Clinical Symptom Triage before MRI analysis.
+- `--skip-model`: Skip CNN loading (useful if the system runs out of RAM, runs in segmentation-only mode).
+
+Example:
+```bash
+python tumor_analysis_system.py --image clinical_case_01/case_1_mri.jpg --output-dir demo_output --triage
+```
